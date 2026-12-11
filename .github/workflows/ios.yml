@@ -1,0 +1,30 @@
+name: iCLEAN IPA fuer AltStore
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quellcodepaket entpacken
+        run: unzip -q iCLEAN-GitHub-AltStore-20261211.zip -d source
+      - name: Core tests and simulator validation
+        working-directory: source/Projekt_05_iCLEAN
+        run: bash tools/build-macos.sh
+      - name: Build unsigned iPhone IPA
+        working-directory: source/Projekt_05_iCLEAN
+        run: bash tools/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apple-validation-logs
+          path: source/Projekt_05_iCLEAN/build/*.log
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iCLEAN-fuer-AltStore
+          path: source/Projekt_05_iCLEAN/build/iCLEAN-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
